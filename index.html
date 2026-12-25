@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>오늘의 이야기 그림책</title>
+<meta name="description" content="날마다 역사 인물이나 유명한 이야기 속 인물을 만나, 아이가 주인공이 되어 그 이야기에 들어가는 한국어 그림책 앱입니다. 인물이 실제로 한 일이나 원작 줄거리를 따라가며, 아이는 그림 카드로 할 일을 고르고 이야기를 스스로 읽고, 어려우면 단추를 눌러 듣습니다. 만든 책은 책장에 모입니다. 알록달록한 종이 그림 느낌입니다. Interactive picture story, history and fairy tales for kids.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="이야기 그림책">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2a2050);--ink:light-dark(#2b2140,#fff6dc);--card:light-dark(#fff,#3d3170);--soft:light-dark(#ffe58f,#352963);--hot:#e23d22;--dim:light-dark(#6a5417,#cfc4f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:4px solid #3a63ff;outline-offset:2px}
+svg{display:block}
+#app{display:grid;grid-template-rows:minmax(260px,46%) 1fr;min-height:100%;height:100%}
+#stage{position:relative;overflow:hidden;background:#8fdcd6}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%}
+#panel{overflow-y:auto;padding:18px max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+#panel>*{flex-shrink:0}
+@media(min-width:860px) and (orientation:landscape){#app{grid-template:100% / 1.12fr 1fr}#panel{padding:28px}}
+.top{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:10px;justify-content:space-between}
+.round{width:54px;height:54px;border-radius:50%;background:#fff;color:#2b2140;display:grid;place-items:center;box-shadow:0 4px 0 #0003;padding:0}
+.round:active,.big:active,.pic:active,.pill:active{transform:translateY(3px)}
+.round svg{width:28px;height:28px}
+.nav{position:absolute;z-index:2;bottom:14px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.count{background:#fff;color:#2b2140;border-radius:99px;padding:4px 16px}
+h1{font-weight:400;font-size:clamp(27px,3.6vw,40px);line-height:1.15;margin:0;text-wrap:balance}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.steps button{background:var(--soft);border-radius:16px;min-height:50px;padding:6px 4px}
+.steps button[aria-selected=true]{background:var(--hot);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+h2{font-weight:400;font-size:20px;line-height:1.2;margin:0}
+.date{margin:0 0 -8px;color:var(--dim)}.intro{margin:0;font-size:21px}.tag{margin:0;align-self:flex-start;background:var(--soft);border-radius:99px;padding:3px 14px;font-size:16px}
+.ways2{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.way{display:flex;flex-direction:column;align-items:center;gap:10px;border:0;border-radius:24px;padding:12px 12px 16px;cursor:pointer;font:inherit;font-size:22px;line-height:1.3;word-break:keep-all;color:#fff;background:var(--hot);box-shadow:0 5px 0 #00000026}
+.way.f{background:#2c78c4}.way svg{width:100%;aspect-ratio:3/2;border-radius:16px;background:#fff8e6}.way:active{transform:translateY(3px);box-shadow:none}
+.play{background:var(--card);border-radius:24px;padding:16px 18px 18px;display:grid;gap:14px}.play>p{margin:0;font-size:24px;line-height:1.35}.play>p small{display:block;font-size:16px;color:var(--dim)}
+.play .choices.two{grid-template-columns:1fr 1fr}.play .pic{background:var(--soft)}.word{font:700 clamp(40px,6vw,60px)/1.2 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:.06em;text-align:center}
+.hole{display:inline-block;width:1.15em;height:1.15em;border:5px dashed var(--hot);border-radius:14px;vertical-align:-.2em}.letters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.letters button{min-height:84px;border-radius:22px;background:var(--soft);font:700 44px/1 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;box-shadow:0 4px 0 #0002}
+.quizpic{width:140px;justify-self:center}.quizpic svg{width:100%;height:auto;border-radius:18px}.no{animation:shake .4s;opacity:.4}.yes{outline:5px solid #3aa655}.done{margin:0;font-size:23px;color:light-dark(#1f7a3d,#8be0a4)}
+.today{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--soft);border-radius:22px;padding:12px 16px;font-size:22px;line-height:1.3}.today small{display:block;font-size:17px}
+#stage .fairy{cursor:pointer;outline-offset:4px}
+.sw{width:54px;height:54px;border-radius:50%;border:5px solid var(--card)}.sw[aria-pressed=true]{outline:5px solid var(--hot)}
+.vrow{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:center;text-align:left;background:var(--card);border-radius:20px;padding:12px 18px;min-height:64px;line-height:1.3;font-size:20px}.vrow svg{width:34px;height:34px}.vrow small{display:block;font-size:15px;opacity:.8}.vrow[aria-pressed=true]{background:var(--hot);color:#fff}.steps.three{grid-template-columns:repeat(3,1fr)}
+.real{background:var(--card);border-radius:20px;padding:14px 18px;font-size:20px}.real b{display:block;font-weight:400;color:var(--dim);font-size:16px}
+.grid h2{grid-column:1/-1;font-weight:400;font-size:20px;line-height:1.2;margin:4px 0 -4px}
+.pic{background:var(--card);border-radius:22px;padding:7px 7px 9px;display:grid;gap:5px;text-align:center;line-height:1.2;align-content:start;box-shadow:0 4px 0 #0002;position:relative}
+.pic svg{width:100%;height:auto;aspect-ratio:1/1;border-radius:16px}
+.pic[aria-pressed=true]{background:var(--hot);color:#fff}
+.pic[aria-pressed=true]::after{content:"";position:absolute;top:0;right:0;width:34px;height:34px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l5 5 9-11' fill='none' stroke='%23e23d22' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.go{position:sticky;bottom:-18px;margin-top:auto;padding:10px 0 6px;background:var(--bg);z-index:3}
+@media(min-width:860px) and (orientation:landscape){.go{bottom:-28px;padding-bottom:16px}}
+.big{flex:1;min-height:62px;border-radius:22px;background:var(--hot);color:#fff;font-size:23px;box-shadow:0 5px 0 #a52612;padding:8px 18px}
+.big:disabled{opacity:.45}
+.pill{min-height:50px;border-radius:99px;background:var(--card);padding:8px 18px;box-shadow:0 3px 0 #0002}
+.name{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=text]{background:var(--card);border:0;border-radius:16px;min-height:50px;padding:8px 16px;font-size:18px;flex:1 1 150px}
+input::placeholder{color:var(--dim);opacity:1}
+/* 글자를 익히는 아이가 읽는 글: 교과서처럼 또렷한 글꼴, 넓은 띄어쓰기와 줄 간격 */
+#text{font:700 clamp(26px,2.9vw,36px)/1.6 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:.01em;word-spacing:.22em;min-height:3.1em}
+#text p{margin:0 0 .45em;border-radius:12px;animation:rise .4s;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.ear{align-self:flex-start;display:flex;align-items:center;gap:12px;min-height:62px;border-radius:99px;background:#2f57d9;color:#fff;font-size:24px;padding:8px 28px 8px 22px;box-shadow:0 5px 0 #1c3690;flex:none}
+.ear svg{width:32px;height:32px;flex:none}.ear:active{transform:translateY(3px)}.ear.on{background:#fff;color:#2f57d9;outline:4px solid #2f57d9}
+.ear.small{min-height:44px;width:44px;padding:0;justify-content:center;background:var(--card);color:light-dark(#2f57d9,#b9c8ff);box-shadow:none;margin-top:.1em}.ear.small svg{width:24px;height:24px}.ear.small.on{background:#2f57d9;color:#fff;outline:0}
+.hd{display:flex;gap:12px;align-items:center;justify-content:space-between}.hd .ear{min-height:54px;font-size:20px;padding:6px 20px 6px 16px;align-self:center}.hd .ear svg{width:26px;height:26px}
+.sure{font-size:14px}
+#text .via{color:var(--dim);font-size:.72em}
+#text p.now{background:var(--soft);box-shadow:0 0 0 8px var(--soft)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.choices .pic svg{aspect-ratio:5/4}
+.choices .pic span{font:700 20px/1.35 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-spacing:.12em}
+.choices .now{outline:5px solid var(--hot)}
+.note{font-size:15px;color:var(--dim);margin:0}
+.wait{display:flex;align-items:center;gap:14px;font-size:21px;color:var(--dim)}
+.wait svg{width:64px;height:64px}
+.book{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:9px;text-align:left}
+.book>button:first-child{display:contents}
+.book svg.c{width:96px;height:96px;border-radius:15px}
+.book b{font-weight:400;font-size:21px;display:block;line-height:1.25;text-align:left}
+.book small{font-size:15px;color:var(--dim);display:block;text-align:left}
+@media(max-width:520px){.big{font-size:20px;padding:8px 10px}.grid{grid-template-columns:repeat(3,1fr)}.choices{gap:8px}.pic{font-size:16px}.steps button{font-size:16px}}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes bob{50%{transform:translateY(-14px)}}
+@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes wave{50%{transform:rotate(-26deg)}}@keyframes wave2{50%{transform:rotate(26deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes hop{0%{transform:translateY(60px) scale(.8);opacity:0}60%{transform:translateY(-26px) scale(1.04);opacity:1}}
+@keyframes drift{50%{transform:translate(16px,-8px)}}
+@keyframes puff{50%{transform:translateY(-14px);opacity:.55}}
+@keyframes twk{50%{opacity:.5}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}}
+@keyframes scrib{50%{transform:translate(9px,-5px) rotate(9deg)}}
+@media(prefers-reduced-motion:no-preference){
+.live .mv{animation:bob 2.6s ease-in-out infinite}.live .mv-dance,.live .mv-sing{animation:sway 1s ease-in-out infinite}.live .mv-run{animation:bob .5s ease-in-out infinite}
+.live .mv-dance .armL,.live .mv-run .armL,.live .mv-swim .armL,.live .mv-cook .armR,.live .mv-make .armR,.live .mv-draw .armR{animation:wave .9s ease-in-out infinite}.live .mv-dance .armR,.live .mv-run .armR,.live .mv-swim .armR,.live .mv-search .armR{animation:wave2 1s ease-in-out infinite}
+.live .blink>*{animation:blink 4.2s infinite}.live .drift{animation:drift 7s ease-in-out infinite}.live .steam{animation:puff 1.8s ease-in-out infinite}.live .parts{animation:twk 2.8s ease-in-out infinite}
+.live .enter{animation:hop .6s}.live .enterR{animation:none}.live .pop{animation:pop .6s}.wait svg g{animation:scrib .5s infinite}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<main id="app"><section id="stage" aria-label="그림"></section><section id="panel"></section></main>
+<script src="people.js"></script><script src="plots.js"></script><script src="star-plots.js"></script><script src="art.js"></script><script src="more-people.js"></script><script src="people-art.js"></script><script src="plays.js"></script><script src="lines.js"></script><script src="voices.js"></script><script src="app.js"></script><script src="offline.js"></script>
+</body></html>
