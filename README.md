@@ -4,7 +4,7 @@
 
 ## 아이패드에서 쓰기
 
-1. Safari로 GitHub Pages 주소를 엽니다.
+1. Safari로 https://ingoo13-blip.github.io/picture-book/ 를 엽니다.
 2. 공유 단추를 누르고 "홈 화면에 추가"를 고릅니다.
 3. 처음 한 번은 와이파이에서 1~2분 열어 두면 그림과 목소리(약 30MB)가 저장되어, 그다음부터는 인터넷 없이도 열립니다.
 
